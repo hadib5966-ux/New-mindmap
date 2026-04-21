@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>خريطة ذهنية - المطالعة متعة</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #c47d00;
+    --green: #1a7a4a;
+    --blue: #1a5fa8;
+    --red: #c0392b;
+    --purple: #6c3483;
+    --orange: #b7500a;
+    --teal: #0e7c6a;
+    --bg: #f5f0e8;
+    --text-dark: #1a1a2e;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    font-family: 'Cairo', sans-serif;
+    color: var(--text-dark);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Subtle pattern background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 20% 20%, rgba(196,125,0,0.08) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(26,95,168,0.08) 0%, transparent 50%),
+      radial-gradient(circle at 50% 50%, rgba(26,122,74,0.05) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .header {
+    text-align: center;
+    padding: 30px 20px 10px;
+    position: relative;
+    z-index: 10;
+  }
+
+  .header h1 {
+    font-family: 'Amiri', serif;
+    font-size: clamp(1.6rem, 5vw, 2.8rem);
+    color: #8b5a00;
+    letter-spacing: 1px;
+  }
+
+  .header p {
+    font-size: 0.95rem;
+    color: rgba(26,26,46,0.5);
+    margin-top: 6px;
+    font-family: 'Cairo', sans-serif;
+  }
+
+  .mindmap-container {
+    position: relative;
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 20px;
+    z-index: 10;
+  }
+
+  /* SVG connector lines */
+  .svg-lines {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Center node */
+  .center-node {
+    position: relative;
+    z-index: 5;
+    text-align: center;
+    margin: 0 auto 30px;
+    width: fit-content;
+  }
+
+  .center-bubble {
+    display: inline-block;
+    background: linear-gradient(135deg, #f0c040, #e67e22);
+    border-radius: 50%;
+    width: 160px;
+    height: 160px;
+    line-height: 1.2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+    box-shadow: 0 0 40px rgba(240,192,64,0.5), 0 0 80px rgba(240,192,64,0.2);
+    animation: pulse-center 3s ease-in-out infinite;
+    cursor: default;
+    text-align: center;
+  }
+
+  @keyframes pulse-center {
+    0%, 100% { box-shadow: 0 4px 24px rgba(196,125,0,0.3); transform: scale(1); }
+    50% { box-shadow: 0 8px 40px rgba(196,125,0,0.5); transform: scale(1.04); }
+  }
+
+  .center-bubble .emoji { font-size: 2rem; }
+  .center-bubble .title-ar {
+    font-family: 'Amiri', serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #1a1a2e;
+    line-height: 1.3;
+  }
+  .center-bubble .title-ms {
+    font-size: 0.65rem;
+    color: rgba(26,26,46,0.75);
+    font-style: italic;
+    margin-top: 2px;
+  }
+
+  /* Grid layout for branches */
+  .branches-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    position: relative;
+    z-index: 5;
+  }
+
+  @media (max-width: 700px) {
+    .branches-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Branch card */
+  .branch {
+    border-radius: 16px;
+    padding: 18px 20px;
+    border: 1.5px solid rgba(26,26,46,0.1);
+    background: #ffffff;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    animation: fadeSlideUp 0.6s ease both;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .branch::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 4px;
+    height: 100%;
+    border-radius: 0 16px 16px 0;
+  }
+
+  .branch:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.12);
+  }
+
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .branch:nth-child(1) { animation-delay: 0.1s; }
+  .branch:nth-child(2) { animation-delay: 0.2s; }
+  .branch:nth-child(3) { animation-delay: 0.3s; }
+  .branch:nth-child(4) { animation-delay: 0.4s; }
+  .branch:nth-child(5) { animation-delay: 0.5s; }
+  .branch:nth-child(6) { animation-delay: 0.6s; }
+
+  .branch:nth-child(1)::before { background: var(--blue); }
+  .branch:nth-child(2)::before { background: var(--green); }
+  .branch:nth-child(3)::before { background: var(--red); }
+  .branch:nth-child(4)::before { background: var(--purple); }
+  .branch:nth-child(5)::before { background: var(--orange); }
+  .branch:nth-child(6)::before { background: var(--teal); }
+
+  .branch-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .branch-icon {
+    font-size: 1.6rem;
+    flex-shrink: 0;
+  }
+
+  .branch-title {
+    font-family: 'Amiri', serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .branch-subtitle {
+    font-size: 0.7rem;
+    color: rgba(26,26,46,0.45);
+    display: block;
+    font-family: 'Cairo', sans-serif;
+    font-style: italic;
+  }
+
+  .branch:nth-child(1) .branch-title { color: #1a5fa8; }
+  .branch:nth-child(2) .branch-title { color: #1a7a4a; }
+  .branch:nth-child(3) .branch-title { color: #c0392b; }
+  .branch:nth-child(4) .branch-title { color: #6c3483; }
+  .branch:nth-child(5) .branch-title { color: #b7500a; }
+  .branch:nth-child(6) .branch-title { color: #0e7c6a; }
+
+  /* Sub-items */
+  .sub-items {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .sub-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: rgba(26,26,46,0.04);
+    border: 1px solid rgba(26,26,46,0.07);
+    transition: background 0.2s;
+    cursor: default;
+  }
+
+  .sub-item:hover { background: rgba(26,26,46,0.09); }
+
+  .sub-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+
+  .branch:nth-child(1) .sub-dot { background: var(--blue); }
+  .branch:nth-child(2) .sub-dot { background: var(--green); }
+  .branch:nth-child(3) .sub-dot { background: var(--red); }
+  .branch:nth-child(4) .sub-dot { background: var(--purple); }
+  .branch:nth-child(5) .sub-dot { background: var(--orange); }
+  .branch:nth-child(6) .sub-dot { background: var(--teal); }
+
+  .sub-text {
+    font-size: 0.88rem;
+    line-height: 1.5;
+    font-family: 'Cairo', sans-serif;
+  }
+
+  .sub-text strong {
+    display: block;
+    font-weight: 700;
+    font-family: 'Amiri', serif;
+    font-size: 0.98rem;
+  }
+
+  .sub-text span {
+    font-size: 0.75rem;
+    color: rgba(26,26,46,0.55);
+    font-style: italic;
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    padding: 30px 20px;
+    position: relative;
+    z-index: 10;
+  }
+
+  .footer p {
+    font-size: 0.8rem;
+    color: rgba(26,26,46,0.35);
+    font-family: 'Cairo', sans-serif;
+  }
+
+  .moral-banner {
+    background: linear-gradient(135deg, rgba(196,125,0,0.1), rgba(183,80,10,0.08));
+    border: 1.5px solid rgba(196,125,0,0.35);
+    border-radius: 14px;
+    padding: 18px 24px;
+    margin: 20px auto;
+    max-width: 700px;
+    text-align: center;
+    position: relative;
+    z-index: 10;
+  }
+
+  .moral-banner .label {
+    font-size: 0.75rem;
+    color: #8b5a00;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .moral-banner .moral-text {
+    font-family: 'Amiri', serif;
+    font-size: 1.1rem;
+    color: #5a3000;
+    line-height: 1.7;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>📚 خريطة ذهنية — المطالعة متعة</h1>
+  <p>Upin &amp; Ipin (النسخة العربية) · Peta Minda Bahasa Arab</p>
+</div>
+
+<!-- Center Node -->
+<div class="mindmap-container">
+  <div class="center-node">
+    <div class="center-bubble">
+      <span class="emoji">📖</span>
+      <span class="title-ar">المطالعة متعة</span>
+      <span class="title-ms">Membaca Itu Seronok</span>
+    </div>
+  </div>
+
+  <!-- Branches Grid -->
+  <div class="branches-grid">
+
+    <!-- 1. Characters -->
+    <div class="branch">
+      <div class="branch-header">
+        <span class="branch-icon">👦</span>
+        <div>
+          <div class="branch-title">الشخصيات الرئيسية</div>
+          <span class="branch-subtitle">Watak-watak Utama</span>
+        </div>
+      </div>
+      <ul class="sub-items">
+        <li class="sub-item">
+          <span class="sub-dot"></span>
+          <div class="sub-text">
+            <strong>أوبين وإيبين</strong>
+            <span>التوأمان الفضوليّان المحبوبان</span>
+          </div>
+        </li>
+        <li class="sub-item">
+          <span class="sub-dot"></span>
+          <div class="sub-text">
+            <strong>أوباه (الجدّة)</strong>
+            <span>المربية الحنونة والحكيمة</span>
+          </div>
+        </li>
+        <li class="sub-item">
+          <span class="sub-dot"></span>
+          <div class="sub-text">
+            <strong>ميل — فيزي — إيحسان</strong>
+            <span>أصدقاء الحيّ المقرّبون</span>
+          </div>
+        </li>
+        <li class="sub-item">
+          <span class="sub-dot"></span>
+          <div class="sub-text">
+            <strong>ميي ميي — جارجيت</strong>
+            <span>رفيقا الفصل المخلصان</span>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- 2. Main Theme -->
+    <div class="branch">
+      <div class="branch-header">
+        <span class="branch-icon">🌟</span>
+        <div>
+          <div class="branch-title">الموضوع الرئيسي</div>
+          <span class="branch-subtitle">Tema Utama</span>
+        </div>
+      </div>
+      <ul class="sub-items">
+        <li class="sub-item">
+          <span class="sub-dot"></span>
+          <div class="sub-text">
+            <strong>حبّ القراءة والمطالعة</strong>
+            <span>القراءة مفتاح العلم والمعرفة</span>
+          </div>
+        </li>
+        <li class="sub-item">
+          <span class="sub-dot"></span>
+          <div class="sub-text">
+            <strong>الاكتشاف الذاتي من خلال الكتب</strong>
+            <span>الكتاب خير جليس في الزمان</span>
+          </div>
+        </li>
+        <li class="sub-item">
+          <span class="sub-dot"></span>
+          <div class="sub-text">
+            <strong>التعلّم خارج الفصل الدراسي</strong>
+            <span>التعليم لا يقتصر على المدرسة فقط</span>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- 3. Events / Plot -->
+    <div class="branch">
+      <div class="branch-header">
+        <span class="branch-icon">🎬</span>
+        <div>
+          <div class="branch-title">مجريات الأحداث</div>
+          <span class="branch-subtitle">Urutan Peristiwa</span>
+        </div>
+      </div>
+      <ul class="sub-items">
+        <li class="sub-item">
+          <span class="sub-dot"></span>
+          <div class="sub-text">
+            <strong>اكتشاف متعة القراءة</strong>
+            <span>يكتشف أوبين وإيبين عالم الكتب لأوّل مرّة</span>
+          </div>
+        </li>
+        <li class="sub-item">
+          <span class="sub-dot"></span>
+          <div class="sub-text">
+            <strong>زيارة المكتبة</strong>
+            <span>يزور الأصدقاء المكتبة معاً بحماس</span>
+          </div>
+        </li>
+        <li class="sub-item">
+          <span class="sub-dot"></span>
+          <div class="sub-text">
+            <strong>التنافس الإيجابي في القراءة</strong>
+            <span>يتسابق الأصدقاء لقراءة أكبر عدد من الكتب</span>
+          </div>
+        </li>
+        <li class="sub-item">
+          <span class="sub-dot"></span>
+          <div class="sub-text">
+            <strong>مشاركة ما تعلّموه</strong>
+            <span>يشارك كلٌّ منهم ما قرأه مع الآخرين</span>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- 4. Values -->
+    <div class="branch">
+      <div class="branch-header">
+        <span class="branch-icon">💎</span>
+        <div>
+          <div class="branch-title">القيم والأخلاق المستفادة</div>
+          <span class="branch-subtitle">Nilai-nilai Murni</span>
+        </div>
+      </div>
+      <ul class="sub-items">
+        <li class="sub-item">
+          <span class="sub-dot"></span>
+          <div class="sub-text">
+            <strong>العلم نور والجهل ظلام</strong>
+            <span>القراءة تنير العقل وتوسّع الأفق</span>
+          </div>
+        </li>
+        <li class="sub-item">
+          <span class="sub-dot"></span>
+          <div class="sub-text">
+            <strong>التعاون والتشارك</strong>
+            <span>التعلّم مع الأصدقاء أجمل وأثمر</span>
+          </div>
+        </li>
+        <li class="sub-item">
+          <span class="sub-dot"></span>
+          <div class="sub-text">
+            <strong>المثابرة والصبر</strong>
+            <span>الصبر على القراءة يُعطي ثماراً طيّبة</span>
+          </div>
+        </li>
+        <li class="sub-item">
+          <span class="sub-dot"></span>
+          <div class="sub-text">
+            <strong>الفضول وحبّ المعرفة</strong>
+            <span>اسألوا وتساءلوا وابحثوا دائماً</span>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- 5. Setting -->
+    <div class="branch">
+      <div class="branch-header">
+        <span class="branch-icon">🏡</span>
+        <div>
+          <div class="branch-title">البيئة والأماكن</div>
+          <span class="branch-subtitle">Latar Tempat</span>
+        </div>
+      </div>
+      <ul class="sub-items">
+        <li class="sub-item">
+          <span class="sub-dot"></span>
+          <div class="sub-text">
+            <strong>قرية دوريان رونتوه</strong>
+            <span>القرية الهادئة الجميلة في ماليزيا</span>
+          </div>
+        </li>
+        <li class="sub-item">
+          <span class="sub-dot"></span>
+          <div class="sub-text">
+            <strong>المكتبة</strong>
+            <span>مكان العلم والسكينة والاطّلاع</span>
+          </div>
+        </li>
+        <li class="sub-item">
+          <span class="sub-dot"></span>
+          <div class="sub-text">
+            <strong>المنزل وبيت الجدّة</strong>
+            <span>الدفء العائلي والتربية الصالحة</span>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- 6. Messages -->
+    <div class="branch">
+      <div class="branch-header">
+        <span class="branch-icon">💡</span>
+        <div>
+          <div class="branch-title">الرسائل التربوية</div>
+          <span class="branch-subtitle">Mesej Pendidikan</span>
+        </div>
+      </div>
+      <ul class="sub-items">
+        <li class="sub-item">
+          <span class="sub-dot"></span>
+          <div class="sub-text">
+            <strong>اقرأ باسم ربّك</strong>
+            <span>القراءة أوّل أمر في الإسلام</span>
+          </div>
+        </li>
+        <li class="sub-item">
+          <span class="sub-dot"></span>
+          <div class="sub-text">
+            <strong>الكتاب رفيق العمر</strong>
+            <span>أحرص على مصادقة الكتب منذ صغرك</span>
+          </div>
+        </li>
+        <li class="sub-item">
+          <span class="sub-dot"></span>
+          <div class="sub-text">
+            <strong>المعرفة تجمع الناس</strong>
+            <span>حبّ التعلّم يُقرّب بين الأصدقاء</span>
+          </div>
+        </li>
+        <li class="sub-item">
+          <span class="sub-dot"></span>
+          <div class="sub-text">
+            <strong>العلم يرفع أصحابه</strong>
+            <span>من طلب العلم رفعه الله في الدنيا والآخرة</span>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+  </div><!-- end branches-grid -->
+
+  <!-- Moral banner -->
+  <div class="moral-banner">
+    <div class="label">✦ الدرس الأساسي من الحلقة ✦</div>
+    <div class="moral-text">
+      القراءة ليست واجباً بل هي متعة ونور يُضيء حياتنا،<br>
+      فكلّما قرأنا أكثر، كلّما فهمنا العالَم من حولنا أكثر.
+    </div>
+  </div>
+
+</div><!-- end mindmap-container -->
+
+<div class="footer">
+  <p>أوبين وإيبين — إنتاج Les' Copaque Production · النسخة العربية · خريطة ذهنية تعليمية</p>
+</div>
+
+</body>
+</html>
